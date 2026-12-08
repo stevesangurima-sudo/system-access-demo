@@ -1,126 +1,147 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>System Access — demostración</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <style>
-    :root{color-scheme:dark;--bg:#10131c;--panel:#202633;--muted:#aab4c4;--green:#65e6a4;--line:#343b49}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at top,#1b2632,var(--bg) 65%);color:#f4f7fb;font:16px/1.5 system-ui,sans-serif}
-    main{width:min(100%,510px);background:#151a24;border:1px solid #303847;border-radius:22px;padding:25px;box-shadow:0 22px 70px #0008}
-    .top{display:flex;justify-content:space-between;align-items:center;letter-spacing:.12em;font-size:.78rem}.pill{color:var(--green);border:1px solid #397a5c;padding:4px 9px;border-radius:99px;font-size:.7rem}
-    h1{font-size:clamp(1.65rem,6vw,2.2rem);line-height:1.15;margin:24px 0 8px}p{color:var(--muted)}
-    .panel{background:var(--panel);border:1px solid #343d4b;border-radius:15px;padding:17px;margin:17px 0}
-    .notice{font-size:.9rem;border-left:3px solid var(--green);padding:9px 12px;background:#1a2a26;border-radius:7px;color:#d9f7e8}
-    .small{color:var(--muted);font-size:.82rem}.center{text-align:center}
-    .progress{height:9px;background:#343b49;border-radius:99px;overflow:hidden;margin:12px 0}.bar{width:0;height:100%;background:var(--green);transition:width .25s}
-    .row{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.name{flex:1}.status{color:#e7c979;font-size:.78rem}
-    .email{color:var(--green);font-weight:650;overflow-wrap:anywhere}.hidden{display:none!important}.big{font-size:2.5rem;color:var(--green);font-weight:800;margin:10px 0}
-    .footer{text-align:center;color:#8290a5;font-size:.75rem;margin-top:18px}button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--green);color:#102018;font-weight:700;font-size:1rem;cursor:pointer}
-    code{overflow-wrap:anywhere}
-  </style>
-  <!-- Opcional: Google Analytics 4. Reemplaza G-XXXXXXXXXX con tu ID de medición. -->
-  <script>
-    const GA_MEASUREMENT_ID = "G-XXXXXXXXXX";
-    if (GA_MEASUREMENT_ID !== "G-XXXXXXXXXX") {
-      const s = document.createElement("script");
-      s.async = true;
-      s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_MEASUREMENT_ID;
-      document.head.appendChild(s);
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = function(){dataLayer.push(arguments);};
-      gtag("js", new Date());
-      gtag("config", GA_MEASUREMENT_ID, { anonymize_ip: true });
-    }
-    function track(eventName) {
-      if (typeof window.gtag === "function") window.gtag("event", eventName);
-    }
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System Access</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#05080d;--panel:#0a111b;--line:#1b3448;--cyan:#35d7ff;--green:#7cffb2;--muted:#8ba3b8;--white:#eaf6ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#102538 0%,#070d15 48%,#030609 100%);color:var(--white);font-family:Arial,Helvetica,sans-serif;display:grid;place-items:center;padding:22px}
+.wrap{width:min(760px,100%)}.top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font:12px monospace;letter-spacing:2px;margin-bottom:18px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);margin-right:8px}
+.panel{border:1px solid var(--line);background:linear-gradient(145deg,rgba(12,24,37,.96),rgba(4,10,17,.97));box-shadow:0 25px 80px #000a,inset 0 0 35px #0c24351c;border-radius:18px;padding:clamp(22px,5vw,42px);position:relative;overflow:hidden}
+.panel:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,#70dfff08 4px);pointer-events:none}
+.kicker{font:12px monospace;letter-spacing:4px;color:var(--cyan);text-transform:uppercase}
+h1{font-size:clamp(32px,7vw,58px);letter-spacing:2px;margin:16px 0 8px;font-weight:800}
+.sub{color:var(--muted);font:14px monospace;letter-spacing:1px}
+.notice{font-size:12px;line-height:1.55;color:#a9bac8;border-left:2px solid var(--cyan);padding:8px 12px;margin:24px 0 0;background:#10203080}
+button{border:1px solid #2a9fca;background:linear-gradient(90deg,#0d3850,#0d2638);color:#e8faff;padding:14px 20px;border-radius:8px;font-weight:700;letter-spacing:1px;cursor:pointer;margin-top:24px}
+button:hover{filter:brightness(1.2)}button:disabled{opacity:.55;cursor:wait}
+.small{font:11px monospace;color:var(--muted);margin-top:14px}
+#progressScreen,#finishScreen{display:none}
+.status{display:flex;justify-content:space-between;gap:12px;font:12px monospace;color:var(--muted);margin:24px 0 10px}
+.track{height:8px;background:#102130;border:1px solid #1b3b50;border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#1387b6,var(--cyan),var(--green));box-shadow:0 0 16px #35d7ff88;transition:width .45s ease}
+.rows{display:grid;gap:11px;margin-top:24px}
+.task{display:grid;grid-template-columns:1fr auto;gap:8px;padding:13px 14px;border:1px solid #173044;background:#07111b;border-radius:8px}
+.task .name{font:13px monospace;color:#d8eaf5}.task .state{font:11px monospace;color:var(--muted)}
+.mini{grid-column:1/-1;height:4px;background:#102130;border-radius:99px;overflow:hidden}.mini i{display:block;height:100%;width:0;background:var(--cyan);transition:width .4s}
+.email{margin-top:18px;padding:14px;border:1px solid #23506a;border-radius:8px;background:#081925;color:var(--green);font:13px monospace;overflow-wrap:anywhere}
+.center{text-align:center}.bigcheck{font-size:48px;color:var(--green);text-shadow:0 0 25px #7cffb266}
+.finalTitle{font-size:clamp(30px,6vw,48px);margin:12px 0}.english{font:700 15px monospace;letter-spacing:4px;color:var(--cyan);margin-top:22px}
+footer{text-align:center;color:#637b8e;font:10px monospace;letter-spacing:2px;margin-top:18px}
+@media(max-width:480px){.top{font-size:10px}.panel{padding:22px 18px}}
+</style>
 </head>
 <body>
-<main>
-  <div class="top"><strong>SYSTEM ACCESS</strong><span class="pill">DEMOSTRACIÓN</span></div>
-
-  <section id="start">
-    <h1>Continuar</h1>
-    <p>Inicia sesión con Google si quieres mostrar tu dirección de correo en esta demostración.</p>
-    <div class="notice">Google te pedirá permiso para compartir tu dirección de correo. No pedimos tu contraseña ni acceso a Drive o a tus archivos.</div>
-    <div class="panel">
-      <strong>Continuar con Google</strong>
-      <div id="googleButton" style="display:flex;justify-content:center;margin:18px auto 6px"></div>
-      <p class="small center">La página solo muestra el correo autorizado en tu pantalla; no lo guarda ni lo envía al administrador.</p>
-    </div>
-    <p class="small">La medición de visitas, si está activada, utiliza estadísticas agregadas de Google Analytics. No se vincula el correo de Google con esas estadísticas.</p>
+<div class="wrap">
+ <div class="top"><span><i class="dot"></i>SYSTEM ONLINE</span><span>ACCESS NODE // 01</span></div>
+ <main class="panel">
+  <section id="startScreen" class="center">
+   <h1 style="font-size:clamp(25px,5vw,38px);letter-spacing:1px;margin:8px 0 10px">SE NECESITA INICIAR</h1>
+   <div class="sub">Accede, por favor</div>
+   <div id="googleButton" style="display:flex;justify-content:center;margin-top:24px"></div>
+   <div class="small" style="max-width:390px;margin:16px auto 0;font-size:10px;line-height:1.5">
+    Al autorizar, tu dirección de Gmail se mostrará en esta pantalla. No se guarda ni se envía. Los demás indicadores son simulados.
+   </div>
+   <button id="startBtn" type="button">CONTINUAR</button>
   </section>
 
-  <section id="loading" class="hidden">
-    <div class="top"><strong>DATA SYSTEM</strong><span class="pill">CONNECTED</span></div>
-    <h1>CUENTA DETECTADA</h1>
-    <div class="panel"><div class="row"><span>✉</span><div class="name"><strong>Gmail autorizado</strong><div id="email" class="email"></div></div><span class="pill">OK</span></div></div>
-    <div class="big" id="percent">0%</div><div class="progress"><div class="bar" id="bar"></div></div>
-    <p id="phase">Iniciando animación...</p>
-    <div class="panel">
-      <div class="row"><span>▣</span><div class="name">Archivos personales</div><span class="status" id="s1">ESPERANDO...</span></div>
-      <div class="row"><span>▤</span><div class="name">Otras cuentas</div><span class="status" id="s2">ESPERANDO...</span></div>
-      <div class="row"><span>▦</span><div class="name">Datos personales</div><span class="status" id="s3">ESPERANDO...</span></div>
-      <div class="row"><span>⌁</span><div class="name">Información del dispositivo</div><span class="status" id="s4">ESPERANDO...</span></div>
-      <p class="small">Los estados de esta lista son animaciones ficticias. No se accede a esos datos.</p>
-    </div>
+  <section id="progressScreen">
+   <div class="kicker">SYSTEM ACCESS // RUNNING</div>
+   <h1>PROCESANDO</h1>
+   <div class="sub" id="phaseText">INICIANDO MÓDULOS VISUALES...</div>
+   <div class="status"><span>PROGRESO</span><span id="percent">0%</span></div>
+   <div class="track"><div class="fill" id="mainFill"></div></div>
+   <div class="rows" id="rows">
+    <div class="task"><span class="name">ARCHIVOS · SIMULACIÓN</span><span class="state">EN ESPERA</span><div class="mini"><i></i></div></div>
+    <div class="task"><span class="name">CUENTAS · SIMULACIÓN</span><span class="state">EN ESPERA</span><div class="mini"><i></i></div></div>
+    <div class="task"><span class="name">SISTEMA · SIMULACIÓN</span><span class="state">EN ESPERA</span><div class="mini"><i></i></div></div>
+    <div class="task"><span class="name">ANÁLISIS VISUAL</span><span class="state">EN ESPERA</span><div class="mini"><i></i></div></div>
+   </div>
+   <div id="emailOutput" class="email" style="display:none"></div>
   </section>
 
-  <section id="finish" class="hidden center">
-    <div class="top"><strong>SYSTEM ACCESS</strong><span class="pill">COMPLETED</span></div>
-    <h1>PROCESO FINALIZADO</h1>
-    <div class="panel"><h2>¿QUÉ ACABA DE PASAR?</h2><p>Se completó la demostración con el correo que autorizaste compartir.</p><h3>GRACIAS POR TU PARTICIPACIÓN.</h3></div>
-    <p class="small">consulta a este gmail:</p>
-    <div class="panel email">stevesangurima@gmail.com</div>
-    <div class="notice">No se extrajeron archivos, contraseñas ni otros datos. Tu correo solo se mostró en tu pantalla y no se guardó.</div>
-    <button id="again">Volver al inicio</button>
+  <section id="finishScreen" class="center">
+   <div class="bigcheck">✓</div>
+   <div class="kicker">SYSTEM ACCESS // COMPLETE</div>
+   <h2 class="finalTitle">GRACIAS POR TU PARTICIPACIÓN</h2>
+   <div class="sub">SECUENCIA COMPLETADA</div>
+   <div id="finalEmail" class="email" style="display:none;text-align:left"></div>
+   <div class="notice" style="text-align:left">La secuencia fue una simulación visual. No se recopilaron archivos, contraseñas ni datos del dispositivo. Si autorizaste compartir tu correo, solo se mostró aquí y no se guardó ni envió.</div>
+   <div class="english">冗談でした</div>
   </section>
-  <div class="footer">Demostración interactiva · No introduzcas tu contraseña en esta página.</div>
-</main>
+ </main>
+ <footer>SA // SYSTEM INTERFACE</footer>
+</div>
 <script>
-  const CLIENT_ID = "199161287880-mr3devesmui5i7kj9ti0qms8qh6amju3.apps.googleusercontent.com";
-  const start = document.getElementById("start"), loading = document.getElementById("loading"), finish = document.getElementById("finish");
-  let timers = [];
-  function show(section){[start,loading,finish].forEach(x=>x.classList.add("hidden"));section.classList.remove("hidden");}
-  function decodeEmail(jwt){
-    const part=jwt.split(".")[1], normalized=part.replace(/-/g,"+").replace(/_/g,"/");
-    const payload=JSON.parse(decodeURIComponent(atob(normalized).split("").map(c=>"%"+c.charCodeAt(0).toString(16).padStart(2,"0")).join("")));
-    return payload.email || "";
+/* Pega aquí el mismo ID de cliente que ya configuraste en Google Cloud. */
+const CLIENT_ID = "PEGA_AQUI_TU_CLIENT_ID";
+
+let authorizedEmail = "";
+const start = document.getElementById("startScreen");
+const progress = document.getElementById("progressScreen");
+const finish = document.getElementById("finishScreen");
+const startBtn = document.getElementById("startBtn");
+
+function decodeCredential(token){
+  try{
+    const payload = token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+    const decoded = atob(payload);
+    const bytes = Uint8Array.from(decoded, c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }catch(e){return null;}
+}
+function handleCredential(response){
+  const data = decodeCredential(response.credential);
+  if(data && data.email){
+    authorizedEmail = data.email;
+    const box = document.getElementById("emailOutput");
+    box.style.display = "block";
+    box.textContent = "CORREO AUTORIZADO: " + authorizedEmail;
   }
-  function handleCredentialResponse(response){
-    try{
-      const email=decodeEmail(response.credential);
-      if(!email) throw new Error("No email");
-      document.getElementById("email").textContent=email;
-      track("google_signin_demo"); // Evento sin enviar el correo.
-      show(loading); runDemo();
-    }catch(e){alert("No se pudo mostrar el correo. Inténtalo otra vez.");}
+}
+window.addEventListener("load",()=>{
+  if(CLIENT_ID && !CLIENT_ID.includes("https://accounts.google.com/gsi/client") && window.google && google.accounts && google.accounts.id){
+    google.accounts.id.initialize({client_id:CLIENT_ID,callback:handleCredential});
+    google.accounts.id.renderButton(document.getElementById("googleButton"),{theme:"filled_black",size:"large",shape:"rectangular",text:"continue_with"});
+  }else{
+    document.getElementById("googleButton").innerHTML='<div class="small">Configura tu ID de cliente de Google para activar la autorización opcional.</div>';
   }
-  function runDemo(){
-    const percent=document.getElementById("percent"),bar=document.getElementById("bar"),phase=document.getElementById("phase");
-    const states=["s1","s2","s3","s4"].map(id=>document.getElementById(id)); let value=0;
-    const t=setInterval(()=>{
-      value=Math.min(100,value+4);percent.textContent=value+"%";bar.style.width=value+"%";
-      phase.textContent=value<100?"Ejecutando animación de análisis...":"Análisis visual completado. Preparando pantalla final...";
-      if(value>=20)states[0].textContent="CARGANDO...";
-      if(value>=40)states[1].textContent="ANALIZANDO...";
-      if(value>=60)states[2].textContent="PROCESANDO...";
-      if(value>=80)states[3].textContent="CARGANDO...";
-      if(value===100){clearInterval(t);track("demo_completed");timers.push(setTimeout(()=>show(finish),6500));}
-    },220);timers.push(t);
-  }
-  document.getElementById("again").addEventListener("click",()=>{timers.forEach(clearInterval);timers.forEach(clearTimeout);timers=[];show(start);});
-  window.addEventListener("load",()=>{
-    if(CLIENT_ID==="PEGA_AQUI_TU_CLIENT_ID"){document.getElementById("googleButton").textContent="Configura primero tu ID de cliente OAuth";return;}
-    if(window.google?.accounts?.id){
-      google.accounts.id.initialize({client_id:CLIENT_ID,callback:handleCredentialResponse,auto_select:false});
-      google.accounts.id.renderButton(document.getElementById("googleButton"),{theme:"outline",size:"large",text:"continue_with",shape:"rectangular",width:260});
+});
+startBtn.addEventListener("click",()=>{
+  start.style.display="none";
+  progress.style.display="block";
+  startBtn.disabled=true;
+  const tasks=[...document.querySelectorAll(".task")];
+  const labels=["INICIANDO MÓDULOS VISUALES...","EJECUTANDO SIMULACIÓN...","VERIFICANDO ESTADOS VISUALES...","FINALIZANDO SECUENCIA..."];
+  const duration=40000, began=Date.now();
+  const timer=setInterval(()=>{
+    const elapsed=Date.now()-began;
+    const pct=Math.min(100,Math.floor(elapsed/duration*100));
+    document.getElementById("percent").textContent=pct+"%";
+    document.getElementById("mainFill").style.width=pct+"%";
+    document.getElementById("phaseText").textContent=labels[Math.min(3,Math.floor(pct/26))];
+    tasks.forEach((task,i)=>{
+      const local=Math.max(0,Math.min(100,(pct-i*18)*1.55));
+      task.querySelector(".mini i").style.width=local+"%";
+      task.querySelector(".state").textContent=local>=100?"COMPLETADO":local>0?"PROCESANDO":"EN ESPERA";
+    });
+    if(pct>=100){
+      clearInterval(timer);
+      setTimeout(()=>{
+        progress.style.display="none";
+        finish.style.display="block";
+        if(authorizedEmail){
+          const box=document.getElementById("finalEmail");
+          box.style.display="block";
+          box.textContent="CORREO QUE AUTORIZASTE A MOSTRAR: "+authorizedEmail;
+        }
+      },700);
     }
-  });
-  track("page_view_demo");
+  },250);
+});
 </script>
 </body>
 </html>
